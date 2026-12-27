@@ -1,6 +1,6 @@
 {
     "name": "tobya/finderkeeper",
-    "description": "This is my package finderkeeper",
+    "description": "FinderKeeper simple memoisation of list with fluent interface. For Laravel.",
     "keywords": [
         "tobya",
         "laravel",
