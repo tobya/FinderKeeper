@@ -18,22 +18,32 @@ namespace Tobya\FinderKeeper;
           }
       }
 
+      /**
+       * This function does the heavy lifting.  It checks for a class in App or App\Models matching the
+       * passed in name.  Then creates a version of FindKeep that finds(!) that class.  Ensuring classes
+       * are only ever looked up once.
+       * @param $method
+       * @param $parameters
+       * @return \Illuminate\Foundation\Application|mixed|object|string|null
+       * @throws \Exception
+       */
       public static function __callStatic($method, $parameters)
       {
-        //  ray($method, $parameters);
+          // See if we are being asked to load a list.
           if (Str::of($method)->lower()->endsWith('list')) {
-             // ray('in here');
               return self::ListFunction($method, $parameters[0]);
           }
 
           $id = null;
 
+          // generate a class name that exists  from input.
           $fqcn = self::extractFQCN($method, $parameters);
 
           // can pass in id as first parameter
           if (count($parameters) > 0) {
               $id = $parameters[0];
           }
+
           /**
            * If model string exists create a finderkeeper service instance in the container
            * that generates this model.  This is what is returned.  If id was passed in
@@ -64,6 +74,11 @@ namespace Tobya\FinderKeeper;
           }
       }
 
+      /**
+       * Find the model or return previous model that has been retrieved.
+       * @param int $id
+       * @return null
+       */
       public function Find(int $id)
       {
           if ($this->exists) {
@@ -82,37 +97,47 @@ namespace Tobya\FinderKeeper;
 
       }
 
-
-      public static function RetrieveModelList(string $fqclass_name, iterable $list)
+      public static function ListFunction(string $listed_class_name, $list)
       {
-        //  ray($list, $list[0]);
-          $model =     $fqclass_name::Find($list[0]);
-        //  ray($model);
-          $identity_field = $model->getKeyName();
-
-          $model_list = $fqclass_name::whereIn($identity_field, $list)->get();
-         //   ray($model_list, $model);
-          foreach ($model_list as $model) {
-
-              Cache::store('array')->Remember(self::class . $fqclass_name . $model->id, 10,
-
-                  function () use ($model, $fqclass_name) {
-                //  ray('list', self::class . $fqclass_name . $model->id);
-                      return $model;
-                  }
-              );
-          }
-      }
-
-      public static function ListFunction(string $class_name, $list)
-      {
-          $cn = Str::of($class_name)->substr(0,strlen($class_name) - 4 /* list */);
+          $cn = Str::of($listed_class_name)->substr(0,strlen($listed_class_name) - 4 /* list */);
           $fqcn = self::extractFQCN($cn);
 
           self::RetrieveModelList($fqcn, $list);
 
       }
 
+      /**
+       * Given the class name and a list of ids load the models and cache.
+       * @param string $fqclass_name
+       * @param iterable $list
+       * @return void
+       */
+      public static function RetrieveModelList(string $fqclass_name, iterable $list)
+      {
+
+          // get first model so we can get primaryKey
+          $model =     $fqclass_name::Find($list[0]);
+          $identity_field = $model->getKeyName();
+
+          $model_list = $fqclass_name::whereIn($identity_field, $list)->get();
+          foreach ($model_list as $model) {
+
+              Cache::store('array')->Remember(self::class . $fqclass_name . $model->id, 10,
+
+                  function () use ($model, $fqclass_name) {
+                      return $model;
+                  }
+              );
+          }
+      }
+
+
+      /**
+       * Given a Class name, search for it in App or Models
+       * @param $method
+       * @param $parameters
+       * @return mixed|string
+       */
       private static function extractFQCN($method, $parameters = [])
       {
           $nmfqcn = '\App\\' . $method;
