@@ -8,14 +8,6 @@ of the same id/model so you need to avoid making 200 calls to the db when you on
 do this by getting the list first and assigning the models.  This package allows you to call in the loop and ensures
 the results are cached so only 30 db calls are made.
 
-## Support us
-
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/FinderKeeper.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/FinderKeeper)
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
-
 ## Installation
 
 You can install the package via composer:
@@ -24,37 +16,43 @@ You can install the package via composer:
 composer require tobya/finderkeeper
 ```
 
-You can publish and run the migrations with:
-
-```bash
-php artisan vendor:publish --tag="finderkeeper-migrations"
-php artisan migrate
-```
-
-You can publish the config file with:
-
-```bash
-php artisan vendor:publish --tag="finderkeeper-config"
-```
-
-This is the contents of the published config file:
-
-```php
-return [
-];
-```
-
-Optionally, you can publish the views using
-
-```bash
-php artisan vendor:publish --tag="finderkeeper-views"
-```
-
 ## Usage
 
+FindKeep is useful for when you are in a scenario where eager loading is not possible.
+Perhaps you have retrieved a list from an Api and you wish to attach a realated model 
+to it prior to dispaying in a view. 
+
+FindKeep allows you to search for each model but the model will only be fetched from the database once.
+
+There are two ways of achiving this, eager loading and Lazy Loading.
+
+
+### Eager Loading
 ```php
-$finderKeeper = new Tobya\FinderKeeper();
-echo $finderKeeper->echoPhrase('Hello, Tobya!');
+
+$ApiList = api()->GetListOfAddresses();
+$ApiIDList = collect($ApiList->addresses)->pluck('PostCodeID');
+
+ // load our house models
+ FindKeep::HouseList($ApiIDList);
+ 
+ foreach($ApiList->addresses as $address)
+ {
+      // this will retrieve the House model that has already been loaded by the list above.
+      $address->house = FindKeep::House($address->PostCodeID);
+ }
+ 
+ // alternatively 
+ 
+ $ApiList = api()->GetListOfAddresses();
+ 
+ foreach($ApiList->addresses as $address)
+ {
+      // this will retrieve the House model and any duplicates will be loaded from cache..
+      $address->house = FindKeep::House($address->PostCodeID);
+ }
+
+
 ```
 
 ## Testing
