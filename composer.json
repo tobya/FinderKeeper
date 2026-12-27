@@ -58,10 +58,7 @@
         "laravel": {
             "providers": [
                 "Tobya\\FinderKeeper\\FinderKeeperServiceProvider"
-            ],
-            "aliases": {
-                "FinderKeeper": "Tobya\\FinderKeeper\\Facades\\FinderKeeper"
-            }
+            ]
         }
     },
     "minimum-stability": "dev",

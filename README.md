@@ -1,11 +1,12 @@
-# This is my package finderkeeper
+# A package to retrieve a single copy of a model in a loop. Finder Keepers
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/tobya/finderkeeper.svg?style=flat-square)](https://packagist.org/packages/tobya/finderkeeper)
-[![GitHub Tests Action Status](https://github.com/spatie/package-finderkeeper-laravel/actions/workflows/run-tests.yml/badge.svg)](https://github.com/tobya/finderkeeper/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://github.com/spatie/package-finderkeeper-laravel/actions/workflows/fix-php-code-style-issues.yml/badge.svg)](https://github.com/tobya/finderkeeper/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
 [![Total Downloads](https://img.shields.io/packagist/dt/tobya/finderkeeper.svg?style=flat-square)](https://packagist.org/packages/tobya/finderkeeper)
 
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
+Often in code you need to assign a model to a list in a loop.  The list may have multiple instance
+of the same id/model so you need to avoid making 200 calls to the db when you only need to make 30.  Usually you would 
+do this by getting the list first and assigning the models.  This package allows you to call in the loop and ensures
+the results are cached so only 30 db calls are made.
 
 ## Support us
 

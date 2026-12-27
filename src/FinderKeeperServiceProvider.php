@@ -17,7 +17,7 @@ class FinderKeeperServiceProvider extends PackageServiceProvider
          */
         $package
             ->name('finderkeeper')
-            ->hasConfigFile()
+           // ->hasConfigFile()
             //->hasViews()
             //->hasMigration('create_finderkeeper_table')
             //->hasCommand(FinderKeeperCommand::class)

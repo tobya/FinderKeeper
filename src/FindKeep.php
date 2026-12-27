@@ -6,5 +6,5 @@
 
   class FindKeep extends FinderKeeper
   {
-
+        // just an alias
   }
