@@ -31,6 +31,10 @@ namespace Tobya\FinderKeeper;
       {
           // See if we are being asked to load a list.
           if (Str::of($method)->lower()->endsWith('list')) {
+              // parameter 1 should be an array or list.
+              if (count($parameters[0]) === 0) {
+                  return;
+              }
               return self::ListFunction($method, $parameters[0]);
           }
 
